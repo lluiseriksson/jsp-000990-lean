@@ -1,0 +1,33 @@
+name: Lean Action CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Lean 4 project with lean-action
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: true
+
+      - name: Axiom audit on target theorems
+        shell: bash
+        run: |
+          lake env lean --stdin <<'EOF'
+          import JSP000990
+          set_option pp.universes false
+          #print axioms Erdos1185.erdos_1185
+          #print axioms Erdos1185.erdos_1185.variants.k_three
+          #print axioms Erdos1185.erdos_1185.variants.all_k
+          #print axioms JSP000990.finite_counterexample
+          EOF
